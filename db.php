@@ -5,7 +5,7 @@ $host = getenv("MYSQLHOST");
 $port = getenv("MYSQLPORT") ?: "3306";
 $dbname = getenv("MYSQLDATABASE");
 $user = getenv("MYSQLUSER");
-$password = getenv("majid123");
+$password = getenv("MYSQLPASSWORD");
 
 try {
     $pdo = new PDO(
