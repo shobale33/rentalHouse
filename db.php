@@ -1,16 +1,21 @@
 <?php
-$host     = getenv("MYSQLHOST")     ?: (getenv("MYSQL_HOST")     ?: "localhost");
-$port     = getenv("MYSQLPORT")     ?: (getenv("MYSQL_PORT")     ?: "3306");
-$dbname   = getenv("MYSQLDATABASE") ?: (getenv("MYSQL_DATABASE") ?: "gurikiro");
-$user     = getenv("MYSQLUSER")     ?: (getenv("MYSQL_USER")     ?: "root");
-$password = getenv("MYSQLPASSWORD") ?: (getenv("MYSQL_PASSWORD") ?: "majid123");
+$env = static function (string $key): string {
+    $val = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+    return is_string($val) ? trim($val) : "";
+};
 
-$url = getenv("MYSQL_URL") ?: (getenv("DATABASE_URL") ?: (getenv("MYSQL_PUBLIC_URL") ?: ""));
+$host     = $env("MYSQLHOST")     ?: $env("MYSQL_HOST");
+$port     = $env("MYSQLPORT")     ?: ($env("MYSQL_PORT")     ?: "3306");
+$dbname   = $env("MYSQLDATABASE") ?: ($env("MYSQL_DATABASE") ?: "railway");
+$user     = $env("MYSQLUSER")     ?: ($env("MYSQL_USER")     ?: "root");
+$password = $env("MYSQLPASSWORD") ?: ($env("MYSQL_PASSWORD") ?: "");
+
+$url = $env("MYSQL_URL") ?: ($env("DATABASE_URL") ?: ($env("MYSQL_PUBLIC_URL") ?: ""));
 if ($url !== "") {
     $parts = parse_url($url);
     if (is_array($parts)) {
         $host     = $parts["host"] ?? $host;
-        $port     = (string) ($parts["port"] ?? $port);
+        $port     = isset($parts["port"]) ? (string) $parts["port"] : $port;
         $user     = $parts["user"] ?? $user;
         $password = $parts["pass"] ?? $password;
         $pathDb   = ltrim($parts["path"] ?? "", "/");
@@ -18,6 +23,14 @@ if ($url !== "") {
             $dbname = $pathDb;
         }
     }
+}
+
+if ($host === "" || $host === "localhost") {
+    error_log("DB config error: MYSQLHOST missing or localhost in production");
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    exit("Database configuration missing (MYSQLHOST).");
 }
 
 try {
@@ -28,6 +41,7 @@ try {
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_TIMEOUT => 5,
         ]
     );
 } catch (PDOException $e) {
