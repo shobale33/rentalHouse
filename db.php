@@ -1,10 +1,23 @@
 <?php
 
-$host     = getenv("MYSQLHOST") ?: ($_ENV["MYSQLHOST"] ?? "");
-$port     = getenv("MYSQLPORT") ?: ($_ENV["MYSQLPORT"] ?? "3306");
-$dbname   = getenv("MYSQLDATABASE") ?: ($_ENV["MYSQLDATABASE"] ?? "");
-$user     = getenv("MYSQLUSER") ?: ($_ENV["MYSQLUSER"] ?? "");
-$password = getenv("MYSQLPASSWORD") ?: ($_ENV["MYSQLPASSWORD"] ?? "");
+$host     = getenv("MYSQLHOST")     ?: (getenv("MYSQL_HOST")     ?: "");
+$port     = getenv("MYSQLPORT")     ?: (getenv("MYSQL_PORT")     ?: "3306");
+$dbname   = getenv("MYSQLDATABASE") ?: (getenv("MYSQL_DATABASE") ?: "");
+$user     = getenv("MYSQLUSER")     ?: (getenv("MYSQL_USER")     ?: "");
+$password = getenv("MYSQLPASSWORD") ?: (getenv("MYSQL_PASSWORD") ?: "");
+
+$url = getenv("MYSQL_URL") ?: (getenv("DATABASE_URL") ?: (getenv("MYSQL_PUBLIC_URL") ?: ""));
+if (($host === "" || $dbname === "" || $user === "") && $url !== "") {
+    $parts = parse_url($url);
+    if (is_array($parts)) {
+        $host     = $host     !== "" ? $host     : ($parts["host"] ?? "");
+        $port     = $port     !== "" ? $port     : (string) ($parts["port"] ?? "3306");
+        $user     = $user     !== "" ? $user     : ($parts["user"] ?? "");
+        $password = $password !== "" ? $password : ($parts["pass"] ?? "");
+        $pathDb   = ltrim($parts["path"] ?? "", "/");
+        $dbname   = $dbname   !== "" ? $dbname   : $pathDb;
+    }
+}
 
 if ($host === "" || $dbname === "" || $user === "") {
     error_log("Missing MySQL env vars: host={$host}, db={$dbname}, user={$user}");
