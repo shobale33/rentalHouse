@@ -52,6 +52,39 @@ try {
     exit("Database connection failed.");
 }
 
+// Abuur jadwalka houses haddii uusan jirin
+$pdo->exec("
+CREATE TABLE IF NOT EXISTS houses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    quality VARCHAR(50) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    description TEXT,
+    img INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
+");
+
+$count = (int) $pdo->query("SELECT COUNT(*) FROM houses")->fetchColumn();
+if ($count === 0) {
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (1, 'Villa Hodan', 'Villa', 'Luxury', 800.00, 'Guri casri ah oo ku yaalla Hodan, 4 qol iyo jiko.', 0)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (2, 'Apartment Madina', 'Apartment', 'Standard', 350.00, 'Guri nadiif ah oo ku yaalla Wadajir/Madiino.', 1)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (3, 'Darusalam Home', 'Villa', 'Luxury', 1200.00, 'Guri weyn oo barxad iyo baarkin leh.', 2)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (4, 'Banaadir Flat', 'Apartment', 'Economy', 250.00, 'Qiimo jaban oo ku yaalla waddada muhiimka ah.', 3)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (5, 'Wadajir Residence', 'House', 'Standard', 450.00, 'Guri ammaan ah oo leh biyo iyo koronto.', 0)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (6, 'Howlwadaag Suite', 'Apartment', 'Standard', 320.00, '2 qol, fadhiga iyo musqusha oo casri ah.', 1)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (7, 'Yaqshid Villa', 'Villa', 'Standard', 600.00, '3 qol oo waaweyn iyo baarkin gaari.', 2)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (8, 'Shangani Loft', 'Apartment', 'Luxury', 700.00, 'Muuqaal qurux badan oo u dhow xeebta.', 3)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (9, 'Waberi Duplex', 'House', 'Luxury', 900.00, 'Dabaq labaad leh oo ku habboon qoys weyn.', 0)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (10, 'Karaan Apartment', 'Apartment', 'Economy', 200.00, '2 qol oo nadiif ah, kirada ugu macquulsan.', 1)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (11, 'Dayniile Compound', 'House', 'Economy', 280.00, 'Barxad ballaaran oo ku habboon xoolaha/baarkinka.', 2)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (12, 'Bondhere Residence', 'Apartment', 'Standard', 380.00, 'Xarunta magaalada u dhow, gaadiidku sahlan yahay.', 3)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (13, 'Hamarweyne Classic', 'House', 'Standard', 400.00, 'Guri dhaqan iyo casri isku darsaday.', 0)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (14, 'Abdiaziz View', 'Villa', 'Luxury', 950.00, 'Muuqaal badda ah iyo qolal waasac ah.', 1)");
+    $pdo->exec("INSERT IGNORE INTO houses (id, name, category, quality, price, description, img) VALUES (15, 'Kaxda Garden House', 'House', 'Standard', 420.00, 'Beerta yar oo nadiif ah iyo jawi deggen.', 2)");
+}
+
 function h($v): string {
     return htmlspecialchars((string) ($v ?? ""), ENT_QUOTES, "UTF-8");
 }
